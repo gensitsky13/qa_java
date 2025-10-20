@@ -3,19 +3,25 @@ package com.example;
 import java.util.List;
 
 public class Cat {
-
-    Predator predator;
+    private final Feline feline;
 
     public Cat(Feline feline) {
-        this.predator = feline;
+        if (feline == null) {
+            throw new IllegalArgumentException("Зависимость Feline не должна быть null");
+        }
+        this.feline = feline;
     }
 
     public String getSound() {
         return "Мяу";
     }
 
-    public List<String> getFood() throws Exception {
-        return predator.eatMeat();
+    public String getFamily() {
+        return feline.getFamily();
     }
 
+    public List<String> getFood() throws Exception {
+        return feline.eatMeat();
+    }
 }
+

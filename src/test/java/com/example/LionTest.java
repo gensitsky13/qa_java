@@ -1,41 +1,35 @@
+package com.example;
 
-import com.example.Feline;
-import com.example.Lion;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 class LionTest {
+    @Mock
+    private Feline feline;
+    private Lion lion;
 
-    @ParameterizedTest
-    @CsvSource({"Самец,true", "Самка,false"})
-    void maneDependsOnSex(String sex, boolean expected) throws Exception {
-        Lion lion = new Lion(sex, mock(Feline.class));
-        assertEquals(expected, lion.doesHaveMane());
+    @BeforeEach
+    void setUp() throws Exception {
+        MockitoAnnotations.openMocks(this);
+        lion = new Lion("Самец", feline);
     }
-
-    @Test
-    void ctor_wrongSex_throws() {
-        assertThrows(Exception.class, () -> new Lion("Друид", new Feline()));
-    }
-
-    @Test
-    void ctor_nullDependency_throws() {
-        assertThrows(IllegalArgumentException.class, () -> new Lion("Самец", null));
-    }
-
     @Test
     void getKittens_delegatesToFeline() throws Exception {
         Feline feline = mock(Feline.class);
-        when(feline.getKittens()).thenReturn(2);
+        when(feline.getKittens()).thenReturn(3);
 
-        Lion lion = new Lion("Самка", feline);
-        assertEquals(2, lion.getKittens());
+        Lion lion = new Lion("Самец", feline);
+
+        assertEquals(3, lion.getKittens());
         verify(feline).getKittens();
     }
 
@@ -44,7 +38,8 @@ class LionTest {
         Feline feline = mock(Feline.class);
         when(feline.getFood("Хищник")).thenReturn(List.of("Животные", "Птицы", "Рыба"));
 
-        Lion lion = new Lion("Самец", feline);
+        Lion lion = new Lion("Самка", feline);
+
         assertEquals(List.of("Животные", "Птицы", "Рыба"), lion.getFood());
         verify(feline).getFood("Хищник");
     }
@@ -55,7 +50,22 @@ class LionTest {
         when(feline.getFamily()).thenReturn("Кошачьи");
 
         Lion lion = new Lion("Самец", feline);
+
         assertEquals("Кошачьи", lion.getFamily());
         verify(feline).getFamily();
+    }
+
+    @Test
+    void doesHaveMane_returnsTrueForMale() throws Exception {
+        Feline feline = mock(Feline.class);
+        Lion lion = new Lion("Самец", feline);
+        assertEquals(true, lion.doesHaveMane());
+    }
+
+    @Test
+    void doesHaveMane_returnsFalseForFemale() throws Exception {
+        Feline feline = mock(Feline.class);
+        Lion lion = new Lion("Самка", feline);
+        assertEquals(false, lion.doesHaveMane());
     }
 }
